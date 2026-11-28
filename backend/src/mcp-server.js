@@ -1,4 +1,3 @@
-
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
@@ -20,10 +19,21 @@ function createMcpServer() {
         "Search uploaded PDFs, webpages and text documents using semantic similarity. Returns relevant document chunks with source information.",
 
       inputSchema: {
-        query: z.string().trim().min(1).max(2000)
+        query: z
+          .string()
+          .trim()
+          .min(1)
+          .max(2000)
           .describe("The search query or question"),
 
-        topK: z.number().int().min(1).max(10).default(3)
+        topK: z
+          .preprocess(
+            (value) =>
+              typeof value === "string" && value.trim() !== ""
+                ? Number(value)
+                : value,
+            z.number().int().min(1).max(10).default(3),
+          )
           .describe("Number of relevant chunks to retrieve"),
       },
 
@@ -72,7 +82,7 @@ function createMcpServer() {
           ],
         };
       }
-    }
+    },
   );
 
   return server;
