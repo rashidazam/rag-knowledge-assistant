@@ -2,9 +2,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+} from "react-router-dom";
+
+import {
   Box,
   Typography,
-  Stack,
   IconButton,
   Chip,
   Drawer,
@@ -28,6 +34,7 @@ import {
 import ChatWindow from "./components/ChatWindow";
 import ChatInput from "./components/ChatInput";
 import Sidebar from "./components/Sidebar";
+import ArchitecturePage from "./pages/ArchitecturePage";
 
 import {
   askQuestion,
@@ -38,6 +45,8 @@ import {
 const SIDEBAR_WIDTH = 340;
 
 export default function App() {
+  const navigate = useNavigate();
+
   const [mode, setMode] = useState("dark");
   const [documents, setDocuments] = useState([]);
   const [messages, setMessages] = useState([]);
@@ -137,6 +146,7 @@ export default function App() {
 
     setMessages([]);
     setError("");
+    navigate("/");
   };
 
   return (
@@ -157,7 +167,6 @@ export default function App() {
           component="header"
           sx={{
             display: "flex",
-            flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
             width: "100%",
@@ -172,7 +181,6 @@ export default function App() {
             flexShrink: 0,
           }}
         >
-          {/* Left section */}
           <Box
             sx={{
               display: "flex",
@@ -221,11 +229,10 @@ export default function App() {
             </Box>
           </Box>
 
-          {/* Right section */}
+          {/* Header actions */}
           <Box
             sx={{
               display: "flex",
-              flexDirection: "row",
               alignItems: "center",
               justifyContent: "flex-end",
               gap: { xs: 0.25, md: 1 },
@@ -266,10 +273,7 @@ export default function App() {
             </Tooltip>
 
             <Tooltip title="New chat">
-              <Box
-                component="span"
-                sx={{ display: "inline-flex" }}
-              >
+              <Box component="span" sx={{ display: "inline-flex" }}>
                 <IconButton
                   aria-label="New chat"
                   onClick={handleClearChat}
@@ -301,7 +305,7 @@ export default function App() {
           </Box>
         </Box>
 
-        {/* Main layout */}
+        {/* Shared application layout */}
         <Box
           sx={{
             display: "flex",
@@ -331,9 +335,11 @@ export default function App() {
             <Sidebar
               documents={documents}
               onDocumentAdded={handleDocumentAdded}
+              onNavigate={() => setMobileOpen(false)}
             />
           </Drawer>
 
+          {/* Only this area changes with navigation */}
           <Box
             component="main"
             sx={{
@@ -342,41 +348,60 @@ export default function App() {
               flex: 1,
               minWidth: 0,
               minHeight: 0,
+              overflow: "hidden",
             }}
           >
-            <ChatWindow
-              messages={messages}
-              loading={loading}
-              error={error}
-              onAsk={handleAsk}
-            />
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <>
+                    <ChatWindow
+                      messages={messages}
+                      loading={loading}
+                      error={error}
+                      onAsk={handleAsk}
+                    />
 
-            {/* Persistent RAG mode indicator */}
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                px: 2,
-                pt: 1,
-                flexShrink: 0,
-              }}
-            >
-              <Tooltip title="Answers are intended to use retrieved document context only. General knowledge fallback is disabled.">
-                <Chip
-                  icon={<Database size={14} />}
-                  label="Strict RAG · Knowledge Base Only"
-                  size="small"
-                  variant="outlined"
-                  color="primary"
-                  sx={{ fontSize: "0.7rem" }}
-                />
-              </Tooltip>
-            </Box>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "center",
+                        px: 2,
+                        pt: 1,
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Tooltip title="Answers are intended to use retrieved document context only. General knowledge fallback is disabled.">
+                        <Chip
+                          icon={<Database size={14} />}
+                          label="Strict RAG · Knowledge Base Only"
+                          size="small"
+                          variant="outlined"
+                          color="primary"
+                          sx={{ fontSize: "0.7rem" }}
+                        />
+                      </Tooltip>
+                    </Box>
 
-            <ChatInput
-              onSend={handleAsk}
-              loading={loading}
-            />
+                    <ChatInput
+                      onSend={handleAsk}
+                      loading={loading}
+                    />
+                  </>
+                }
+              />
+
+              <Route
+                path="/architecture"
+                element={<ArchitecturePage />}
+              />
+
+              <Route
+                path="*"
+                element={<Navigate to="/" replace />}
+              />
+            </Routes>
           </Box>
         </Box>
       </Box>

@@ -6,7 +6,13 @@ import {
   Divider,
   Chip,
   Paper,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
 } from "@mui/material";
+
+import { Link, useLocation } from "react-router-dom";
 
 import {
   Database,
@@ -16,6 +22,9 @@ import {
   Layers,
   Rocket,
   CheckCircle2,
+  MessageSquare,
+  Workflow,
+  ChevronRight,
 } from "lucide-react";
 
 import DocumentUpload from "./DocumentUpload";
@@ -32,10 +41,26 @@ const upcomingFeatures = [
   "Extended MCP capabilities",
 ];
 
+const navigation = [
+  {
+    label: "Chat with Knowledge",
+    path: "/",
+    icon: MessageSquare,
+  },
+  {
+    label: "How RAG Works",
+    path: "/architecture",
+    icon: Workflow,
+  },
+];
+
 export default function Sidebar({
   documents,
   onDocumentAdded,
+  onNavigate,
 }) {
+  const location = useLocation();
+
   const icons = {
     PDF: FileType,
     URL: Globe,
@@ -44,6 +69,71 @@ export default function Sidebar({
 
   return (
     <Box sx={{ p: 2.5 }}>
+      {/* Navigation */}
+      <Typography
+        variant="overline"
+        color="text.secondary"
+        fontWeight={700}
+        sx={{ letterSpacing: 1.5 }}
+      >
+        Explore
+      </Typography>
+
+      <List disablePadding sx={{ mt: 1 }}>
+        {navigation.map((item) => {
+          const Icon = item.icon;
+          const selected = location.pathname === item.path;
+
+          return (
+            <ListItemButton
+              key={item.path}
+              component={Link}
+              to={item.path}
+              selected={selected}
+              onClick={onNavigate}
+              aria-current={selected ? "page" : undefined}
+              sx={{
+                borderRadius: 2,
+                mb: 0.75,
+                py: 1.2,
+                "&.Mui-selected": {
+                  color: "primary.main",
+                  bgcolor: "action.selected",
+                  border: "1px solid",
+                  borderColor: "primary.main",
+                },
+                "&.Mui-selected:hover": {
+                  bgcolor: "action.hover",
+                },
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  minWidth: 34,
+                  color: selected
+                    ? "primary.main"
+                    : "text.secondary",
+                }}
+              >
+                <Icon size={19} />
+              </ListItemIcon>
+
+              <ListItemText
+                primary={item.label}
+                primaryTypographyProps={{
+                  fontSize: 13,
+                  fontWeight: selected ? 700 : 500,
+                }}
+              />
+
+              {selected && <ChevronRight size={15} />}
+            </ListItemButton>
+          );
+        })}
+      </List>
+
+      <Divider sx={{ my: 2.5 }} />
+
       {/* Knowledge base */}
       <Stack direction="row" spacing={1.5} alignItems="center">
         <Database size={22} />
@@ -130,33 +220,21 @@ export default function Sidebar({
 
       <Divider sx={{ my: 3 }} />
 
-      {/* Version 1 information */}
+      {/* Version 1 */}
       <Box>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 1,
-            mb: 1.5,
-          }}
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          sx={{ mb: 1.5 }}
         >
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
-            }}
-          >
+          <Stack direction="row" spacing={1} alignItems="center">
             <Layers size={19} />
 
-            <Typography
-              variant="subtitle2"
-              fontWeight={700}
-            >
+            <Typography variant="subtitle2" fontWeight={700}>
               About this project
             </Typography>
-          </Box>
+          </Stack>
 
           <Chip
             label="v1.0"
@@ -164,7 +242,7 @@ export default function Sidebar({
             variant="outlined"
             size="small"
           />
-        </Box>
+        </Stack>
 
         <Typography
           variant="subtitle2"
@@ -190,15 +268,14 @@ export default function Sidebar({
           "Semantic vector search",
           "Context-grounded answers",
           "MCP server integration",
+          "Interactive RAG architecture guide",
         ].map((feature) => (
-          <Box
+          <Stack
             key={feature}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
-              mb: 0.8,
-            }}
+            direction="row"
+            spacing={1}
+            alignItems="center"
+            sx={{ mb: 0.8 }}
           >
             <CheckCircle2
               size={14}
@@ -212,31 +289,26 @@ export default function Sidebar({
             >
               {feature}
             </Typography>
-          </Box>
+          </Stack>
         ))}
       </Box>
 
       <Divider sx={{ my: 3 }} />
 
-      {/* Version 2 roadmap */}
+      {/* Version 2 */}
       <Box>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            mb: 1.5,
-          }}
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          sx={{ mb: 1.5 }}
         >
           <Rocket size={19} />
 
-          <Typography
-            variant="subtitle2"
-            fontWeight={700}
-          >
+          <Typography variant="subtitle2" fontWeight={700}>
             Coming in Version 2
           </Typography>
-        </Box>
+        </Stack>
 
         <Typography
           variant="body2"
@@ -248,20 +320,18 @@ export default function Sidebar({
         </Typography>
 
         {upcomingFeatures.map((feature) => (
-          <Box
+          <Stack
             key={feature}
-            sx={{
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 1.2,
-              mb: 1,
-            }}
+            direction="row"
+            spacing={1.2}
+            alignItems="flex-start"
+            sx={{ mb: 1 }}
           >
             <Box
               sx={{
                 width: 5,
                 height: 5,
-                mt: "7px",
+                mt: "7px !important",
                 borderRadius: "50%",
                 bgcolor: "primary.main",
                 flexShrink: 0,
@@ -275,7 +345,7 @@ export default function Sidebar({
             >
               {feature}
             </Typography>
-          </Box>
+          </Stack>
         ))}
 
         <Chip
